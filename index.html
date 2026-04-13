@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健檢報告解讀 — 37歲男性</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --yellow: #d97706;
+    --yellow-bg: #fffbeb;
+    --yellow-border: #fde68a;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 0 16px;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 32px 0 64px; }
+  h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 8px; }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 40px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--text);
+  }
+  h3 { font-size: 1.05rem; font-weight: 600; margin: 28px 0 12px; }
+  p { margin-bottom: 14px; }
+  strong { font-weight: 600; }
+  ul, ol { margin: 8px 0 16px 20px; }
+  li { margin-bottom: 6px; }
+
+  .summary-box {
+    background: var(--blue-bg);
+    border-left: 4px solid var(--blue);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 32px;
+    font-size: 1.05rem;
+  }
+
+  .alert-yellow {
+    background: var(--yellow-bg);
+    border-left: 4px solid var(--yellow);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+  .alert-yellow .label { color: var(--yellow); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; margin-bottom: 6px; }
+
+  .alert-green {
+    background: var(--green-bg);
+    border-left: 4px solid var(--green);
+    padding: 16px 20px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+  }
+  .alert-green .label { color: var(--green); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.5px; margin-bottom: 6px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 0.92rem;
+  }
+  th {
+    background: #f3f4f6;
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:last-child td { border-bottom: none; }
+  .val-red { color: var(--red); font-weight: 700; }
+  .val-yellow { color: var(--yellow); font-weight: 700; }
+  .val-green { color: var(--green); font-weight: 700; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .action-list { list-style: none; padding: 0; }
+  .action-list li {
+    padding: 14px 0 14px 36px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .action-list li:last-child { border-bottom: none; }
+  .action-list li::before {
+    content: attr(data-num);
+    position: absolute;
+    left: 0;
+    top: 14px;
+    width: 24px;
+    height: 24px;
+    background: var(--text);
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 24px;
+    font-weight: 700;
+  }
+
+  .evidence-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  .evidence-high { background: #dcfce7; color: #15803d; }
+  .evidence-medium { background: #fef9c3; color: #a16207; }
+
+  .priority-badge {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fff;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .p1 { background: #dc2626; }
+  .p2 { background: #d97706; }
+  .p3 { background: #2563eb; }
+  .p4 { background: #7c3aed; }
+  .p5 { background: #6b7280; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .stat-item {
+    text-align: center;
+    padding: 16px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .stat-item .number { font-size: 1.6rem; font-weight: 700; }
+  .stat-item .unit { font-size: 0.75rem; color: var(--muted); }
+  .stat-item .label-text { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .stat-green { background: var(--green-bg); }
+  .stat-green .number { color: var(--green); }
+  .stat-yellow { background: var(--yellow-bg); }
+  .stat-yellow .number { color: var(--yellow); }
+
+  .liver-cause-list {
+    counter-reset: cause;
+    list-style: none;
+    padding: 0;
+  }
+  .liver-cause-list li {
+    counter-increment: cause;
+    padding: 8px 0 8px 32px;
+    position: relative;
+  }
+  .liver-cause-list li::before {
+    content: counter(cause);
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 22px;
+    height: 22px;
+    background: var(--yellow);
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 0.7rem;
+    line-height: 22px;
+    font-weight: 700;
+  }
+
+  .supplement-table td:first-child { font-weight: 600; white-space: nowrap; }
+
+  .disclaimer {
+    margin-top: 48px;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.4rem; }
+    .container { padding: 20px 0 48px; }
+    table { font-size: 0.82rem; }
+    th, td { padding: 8px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>健檢報告解讀</h1>
+<div class="subtitle">37 歲男性 / 報告日期 2026-04-13<br>根據公開醫學文獻整理，語言盡量白話，讓不是醫療背景的朋友也能看懂。</div>
+
+<!-- ===== 總評 ===== -->
+<div class="summary-box">
+  <strong>一句話總結：</strong>整體狀況很好。血脂數字漂亮、腎功能完全正常。<strong>唯一需要追蹤的是肝指數 AST 輕微偏高（44，正常 &lt;40）</strong>，醫師已建議三個月後複檢。
+</div>
+
+<!-- ===== 三大數字一覽 ===== -->
+<div class="stat-grid">
+  <div class="stat-item stat-green">
+    <div class="number">107</div>
+    <div class="unit">mL/min</div>
+    <div class="label-text">eGFR 腎功能</div>
+  </div>
+  <div class="stat-item stat-green">
+    <div class="number">94</div>
+    <div class="unit">mg/dL</div>
+    <div class="label-text">LDL 壞膽固醇</div>
+  </div>
+  <div class="stat-item stat-yellow">
+    <div class="number">44</div>
+    <div class="unit">U/L</div>
+    <div class="label-text">AST 肝指數</div>
+  </div>
+</div>
+
+<!-- ===== 好消息 ===== -->
+<h2>好消息（先安心）</h2>
+<p>好消息真的不少，多數指標都正常甚至優秀：</p>
+
+<div class="card">
+<table>
+  <thead><tr><th>項目</th><th>你的數值</th><th>說明</th></tr></thead>
+  <tbody>
+    <tr><td>三酸甘油酯 TG</td><td class="val-green">50&ndash;59</td><td>非常好（&lt;150 正常，&lt;100 理想）</td></tr>
+    <tr><td>總膽固醇</td><td class="val-green">164</td><td>理想（&lt;200）</td></tr>
+    <tr><td>LDL 壞膽固醇</td><td class="val-green">94&ndash;95</td><td>良好（&lt;130）</td></tr>
+    <tr><td>HDL 好膽固醇</td><td class="val-green">54</td><td>及格（&gt;40），提升至 &gt;60 更佳</td></tr>
+    <tr><td>CHO/HDL 比值</td><td class="val-green">3.0</td><td>心血管低風險（&lt;5）</td></tr>
+    <tr><td>LDL/HDL 比值</td><td class="val-green">1.7</td><td>優（&lt;3.55）</td></tr>
+    <tr><td>Creatinine 肌酸酐</td><td class="val-green">0.94</td><td>腎功能正常</td></tr>
+    <tr><td>eGFR</td><td class="val-green">107.08</td><td>優秀（&gt;90 正常）</td></tr>
+    <tr><td>ALT (SGPT)</td><td class="val-green">37</td><td>正常（&lt;40），上緣</td></tr>
+    <tr><td>B 肝表面抗原</td><td class="val-green">陰性</td><td>沒有 B 肝帶原</td></tr>
+    <tr><td>B 肝表面抗體</td><td class="val-green">&ge;10.0</td><td>有保護力（疫苗有效）</td></tr>
+    <tr><td>尿液分析</td><td class="val-green">全部正常</td><td>外觀、蛋白、潛血均正常</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ===== 需注意 ===== -->
+<h2>需要注意的項目</h2>
+
+<div class="alert-yellow">
+  <div class="label">追蹤 &mdash; 肝指數輕微偏高</div>
+  <strong>AST (SGOT) 44</strong>（正常 &lt;40）&nbsp;/&nbsp;ALT (SGPT) 37（正常上緣）<br>
+  醫師已建議：<strong>三個月後抽血複檢</strong>
+</div>
+
+<div class="card">
+  <h3>什麼是 AST / ALT？</h3>
+  <p>AST 和 ALT 是肝臟細胞裡的酵素。如果肝細胞受到一點點傷害，這些酵素就會「漏」進血液裡，數值就會偏高。</p>
+  <p>你的 AST 44 只比正常上限多了 4，ALT 37 還在正常範圍。<strong>這不是肝炎或肝硬化的指標</strong>，但值得找出原因並追蹤。</p>
+
+  <h3>最可能的原因（依機率排序）</h3>
+  <ol class="liver-cause-list">
+    <li><strong>代謝性脂肪肝（MASLD）</strong> &mdash; 最常見。即使體重正常也可能有，台灣盛行率約 30%。需要做<strong>腹部超音波</strong>才能排除。</li>
+    <li><strong>近期飲酒</strong> &mdash; 酒精直接傷肝細胞，即使少量也會讓 AST 暫時升高。</li>
+    <li><strong>劇烈運動後</strong> &mdash; AST 不只存在肝臟，也存在肌肉裡。重訓或跑步後 AST 會暫時升高，通常 2&ndash;3 天恢復。</li>
+    <li><strong>睡眠不足 / 熬夜</strong> &mdash; 慢性睡眠不足會增加肝臟代謝壓力。</li>
+    <li><strong>某些藥物或保健品</strong> &mdash; 高劑量維他命 A、普拿疼過量等。</li>
+  </ol>
+
+  <h3>你需要做的事</h3>
+  <ol class="action-list">
+    <li data-num="1"><strong>三個月後複檢 AST / ALT</strong>。複檢前 2 週盡量避免飲酒、前一天不要激烈運動，才能看到「基礎值」。</li>
+    <li data-num="2"><strong>複檢時加做腹部超音波</strong> &mdash; 這是排除脂肪肝最直接、最便宜的方法。超音波無輻射、不痛，10 分鐘搞定。</li>
+    <li data-num="3"><strong>如果確認脂肪肝</strong>：減重 5% 就能改善，7% 改善發炎，10% 可以逆轉纖維化。運動即使不減重也能獨立降低肝脂肪（臨床試驗中效果是標準照護的 3.5 倍）。</li>
+  </ol>
+</div>
+
+<!-- ===== 實證護肝 ===== -->
+<h3>醫學期刊裡的護肝好方法</h3>
+
+<div class="card">
+<table>
+  <thead><tr><th>方法</th><th>效果</th><th>證據</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>咖啡（任何種類）</td>
+      <td>每多 2 杯/天 &rarr; 肝癌風險降低 <strong>35%</strong>；對肝硬化、脂肪肝進展都有保護</td>
+      <td><span class="evidence-tag evidence-high">HIGH</span></td>
+    </tr>
+    <tr>
+      <td>地中海飲食 + 運動</td>
+      <td>脂肪肝首選治療方式，位居所有飲食干預前列</td>
+      <td><span class="evidence-tag evidence-high">HIGH</span></td>
+    </tr>
+    <tr>
+      <td>減少/戒除酒精</td>
+      <td>男性每天 1 杯標準飲料 &rarr; 肝硬化風險增 37%。<strong>肝臟沒有安全飲酒量。</strong></td>
+      <td><span class="evidence-tag evidence-high">HIGH</span></td>
+    </tr>
+    <tr>
+      <td>水飛薊素（奶薊）</td>
+      <td>統合分析（26 項 RCT）：可降低 ALT、AST。安全合理的輔助品</td>
+      <td><span class="evidence-tag evidence-medium">MEDIUM</span></td>
+    </tr>
+  </tbody>
+</table>
+<p style="font-size:0.85rem;color:var(--muted);margin-top:8px;">活性成分是咖啡裡的綠原酸和多酚，不是咖啡因 &mdash; 低因咖啡也有效。建議無糖黑咖啡，2&ndash;3 杯/天。</p>
+</div>
+
+<!-- ===== 這份健檢沒驗到的 ===== -->
+<h2>這份健檢「沒有驗到」但很值得補做的項目</h2>
+<p>一般健檢會遺漏一些高價值指標。以下是醫學文獻建議追加的：</p>
+
+<div class="card">
+<table class="supplement-table">
+  <thead><tr><th>項目</th><th>為什麼值得驗</th><th>理想目標</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>ApoB</td>
+      <td>比 LDL 更準確反映動脈硬化粒子數量。你的 LDL 94 看起來好，但 ApoB 才是真正的風險指標</td>
+      <td>&lt; 90 mg/dL</td>
+    </tr>
+    <tr>
+      <td>Lp(a)</td>
+      <td>基因決定的心血管風險因子，<strong>一輩子只需要驗 1&ndash;2 次</strong></td>
+      <td>&lt; 30 mg/dL</td>
+    </tr>
+    <tr>
+      <td>hs-CRP</td>
+      <td>全身性發炎指標 &mdash; 慢性發炎是多數慢性病的共同路徑</td>
+      <td>&lt; 1.0 mg/L</td>
+    </tr>
+    <tr>
+      <td>空腹胰島素</td>
+      <td>比空腹血糖<strong>早 10 年</strong>發現胰島素阻抗。血糖正常不代表代謝沒問題</td>
+      <td>&lt; 5 uIU/mL</td>
+    </tr>
+    <tr>
+      <td>維生素 D (25-OH)</td>
+      <td>台灣人 60% 不足。影響骨骼、免疫、情緒、全身基因調控</td>
+      <td>50&ndash;80 ng/mL</td>
+    </tr>
+    <tr>
+      <td>同半胱胺酸</td>
+      <td>心血管與認知風險指標。B12/葉酸不足時會升高</td>
+      <td>&lt; 10 &mu;mol/L</td>
+    </tr>
+    <tr>
+      <td>Omega-3 指數</td>
+      <td>紅血球 EPA+DHA 占比。&lt;4% 為高風險，大多數人都不夠</td>
+      <td>&ge; 8%</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ===== 37歲該做什麼 ===== -->
+<h2>37 歲男性的實證健康策略</h2>
+<p>根據目前最完整的醫學期刊統合分析，以下是對你這個年齡和健檢結果最有價值的事：</p>
+
+<!-- 運動 -->
+<div class="card">
+  <h3><span class="priority-badge p1">1</span>運動 &mdash; 效益最大的單一因子</h3>
+  <p>運動是整個長壽科學裡<strong>證據最強、效果量最大</strong>的可改變因子。沒有任何藥物或補充品的效益可以比。</p>
+
+  <div class="alert-green">
+    <div class="label">核心數據</div>
+    心肺適能最高組 vs 最低組：全因死亡率降低 <strong>53%</strong>，心血管死亡降低 <strong>54%</strong><br>
+    （2024 統合分析，2,090 萬人）<span class="evidence-tag evidence-high">HIGH</span>
+  </div>
+
+  <p><strong>最低目標（死亡率下降 30&ndash;40%）：</strong></p>
+  <ul>
+    <li>Zone 2 有氧：150 分鐘/週（快走、慢跑、游泳 &mdash; 能說話但不能唱歌的強度）</li>
+    <li>肌力訓練：2 次/週（推、拉、蹲三大動作）</li>
+    <li>每日步數：8,000 步（vs 4,000 步 &rarr; 心血管死亡降 51%）</li>
+    <li>久坐中斷：每小時起立 2&ndash;5 分鐘</li>
+  </ul>
+
+  <p><strong>進階目標（死亡率下降 45&ndash;53%）：</strong></p>
+  <ul>
+    <li>Zone 2 有氧：200&ndash;300 分鐘/週</li>
+    <li>HIIT 間歇訓練：1&ndash;2 次/週（額外提升心肺功能 3&ndash;7%）</li>
+    <li>肌力訓練：3 次/週</li>
+    <li>每日步數：10,000 步</li>
+  </ul>
+
+  <div class="alert-yellow">
+    <div class="label">37 歲特別提醒</div>
+    40 歲以後每 10 年肌肉量流失 3&ndash;8%。<strong>現在開始肌力訓練是預防肌少症的黃金窗口。</strong>握力是最被低估的死亡率預測指標 &mdash; 每降低 5 kg，全因死亡率上升 16%。
+  </div>
+</div>
+
+<!-- 飲食 -->
+<div class="card">
+  <h3><span class="priority-badge p2">2</span>飲食模式</h3>
+  <p>核心結論：<strong>整體飲食模式比任何單一食物重要。</strong></p>
+
+  <ol>
+    <li><strong>去除超加工食品</strong> &mdash; &gt;4 份/天全因死亡率上升 62% <span class="evidence-tag evidence-high">HIGH</span></li>
+    <li><strong>地中海飲食模式</strong>：蔬菜、水果、豆類、全穀、橄欖油、魚</li>
+    <li><strong>膳食纖維 25&ndash;30g/天</strong>（台灣人平均只有 14&ndash;16g，差一半）</li>
+    <li><strong>每天 2&ndash;3 杯無糖咖啡</strong>（護肝 + 降低多種癌症風險）</li>
+    <li><strong>每日一份發酵食品</strong>（優格、味噌、納豆、泡菜）</li>
+  </ol>
+</div>
+
+<!-- 護肝 -->
+<div class="card">
+  <h3><span class="priority-badge p3">3</span>護肝行動（針對你的 AST 偏高）</h3>
+  <ul>
+    <li>減少或戒除酒精（肝臟沒有安全飲酒量）</li>
+    <li>避免高果糖飲料（手搖飲是脂肪肝的隱形推手）</li>
+    <li>規律運動（獨立於減重也能降肝脂肪）</li>
+    <li>每天 2&ndash;3 杯黑咖啡</li>
+    <li>可考慮水飛薊素（奶薊）補充品作為輔助</li>
+  </ul>
+</div>
+
+<!-- 睡眠 -->
+<div class="card">
+  <h3><span class="priority-badge p4">4</span>睡眠</h3>
+  <ul>
+    <li><strong>7&ndash;9 小時/晚</strong>是死亡率最低的區間</li>
+    <li>睡眠<strong>規律性</strong>比總時數更重要（不規律者全因死亡率 HR 1.58）</li>
+    <li>如果有打鼾、白天嗜睡 &rarr; 建議做睡眠檢查（睡眠呼吸中止症 80% 未被診斷，治療後心血管死亡可降 55%）</li>
+  </ul>
+</div>
+
+<!-- 補驗 -->
+<div class="card">
+  <h3><span class="priority-badge p5">5</span>自費補驗（做一次就夠的）</h3>
+  <ul>
+    <li><strong>ApoB + Lp(a)</strong> &mdash; 一次性了解你真正的心血管風險</li>
+    <li><strong>維生素 D (25-OH)</strong> &mdash; 台灣人六成不足，補充 1,000&ndash;2,000 IU/天屬合理</li>
+    <li><strong>空腹胰島素</strong> &mdash; 比空腹血糖早 10 年發現問題</li>
+  </ul>
+</div>
+
+<!-- ===== 三個月後複檢 ===== -->
+<h2>三個月後複檢建議清單</h2>
+
+<div class="card">
+  <ol class="action-list">
+    <li data-num="1"><strong>AST / ALT</strong>（追蹤肝酵素趨勢）</li>
+    <li data-num="2"><strong>腹部超音波</strong>（排除脂肪肝 &mdash; 這是最重要的加做項目）</li>
+    <li data-num="3"><strong>空腹血糖 + HbA1c</strong>（確認代謝健康）</li>
+    <li data-num="4"><strong>ApoB</strong>（如果這次沒驗過）</li>
+    <li data-num="5"><strong>維生素 D (25-OH)</strong>（如果這次沒驗過）</li>
+  </ol>
+  <p style="margin-top:16px;font-size:0.88rem;color:var(--muted);">複檢前準備：前 2 週減少飲酒、前一天不要激烈運動、正常飲食飲水。</p>
+</div>
+
+<!-- ===== 免責 ===== -->
+<div class="disclaimer">
+  <strong>聲明：</strong>本報告由 AI 根據公開醫學文獻（PubMed 統合分析、RCT）整理，僅供健康教育參考，不構成醫療建議。個人健康決策請諮詢你的主治醫師。數據來源包括 BJSM 2024、BMJ 2024、JAMA 2023、Lancet PURE、REDUCE-IT (NEJM 2019)、Cell Heliyon 2024、Obesity Reviews 2024 等統合分析與大型臨床試驗。
+</div>
+
+<div class="footer">
+  2026-04-13 &middot; 長壽科學知識庫（health-wiki）
+</div>
+
+</div>
+</body>
+</html>
